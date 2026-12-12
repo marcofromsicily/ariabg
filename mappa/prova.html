@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prova mappa di base (Lombardia)</title>
+
+  <!-- Stile di MapLibre (pulsanti di zoom, attribuzione...): copia locale, nessun CDN -->
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+
+  <style>
+    /* La mappa occupa tutta la finestra */
+    html, body { margin: 0; height: 100%; }
+    #mappa { position: absolute; inset: 0; }
+  </style>
+
+  <!-- pmtiles.js: insegna al browser a leggere il file .pmtiles a pezzi.
+       Crea la variabile globale "pmtiles". -->
+  <script src="vendor/pmtiles.js"></script>
+  <!-- basemaps.js di Protomaps: genera i livelli (strade, acqua, etichette...)
+       dello stile della mappa. Crea la variabile globale "basemaps". -->
+  <script src="vendor/basemaps.js"></script>
+</head>
+<body>
+  <!-- Il contenitore dove MapLibre disegna la mappa -->
+  <div id="mappa"></div>
+
+  <!-- MapLibre GL JS è distribuito come "modulo" JavaScript, quindi lo importiamo
+       con type="module". Anche questo file è una copia locale nel repository. -->
+  <script type="module">
+    import * as maplibregl from './vendor/maplibre-gl.mjs';
+
+    // Indirizzo completo della cartella di questa pagina (es. https://.../ariabg/mappa/).
+    // Serve perché MapLibre vuole indirizzi completi per font e simboli.
+    const qui = new URL('.', location.href).href;
+
+    // Registriamo il "protocollo" pmtiles:// : quando MapLibre chiede una tessera
+    // (tile), pmtiles.js legge solo il pezzo che serve dal file lombardia.pmtiles.
+    const protocollo = new pmtiles.Protocol();
+    maplibregl.addProtocol('pmtiles', protocollo.tile);
+
+    // Creiamo la mappa
+    const mappa = new maplibregl.Map({
+      container: 'mappa',          // id del <div> qui sopra
+      center: [9.6700, 45.6983],    // Bergamo: [longitudine, latitudine]
+      zoom: 12,                    // livello di zoom iniziale
+      maxZoom: 17,                 // oltre lo zoom del file MapLibre ingrandisce i dati esistenti
+      hash: true,                  // scrive zoom e posizione nell'indirizzo (es. prova.html#14/45.70/9.67)
+      // Impediamo di uscire troppo dalla Lombardia (lì non ci sono dati)
+      maxBounds: [[7.9, 44.3], [11.9, 47.1]], // [[ovest, sud], [est, nord]]
+      style: {
+        version: 8,
+        // Font delle etichette: cartella mappa/fonts/ (copiata da protomaps/basemaps-assets)
+        glyphs: qui + 'fonts/{fontstack}/{range}.pbf',
+        // Icone (simboli di stazioni, aeroporti...): cartella mappa/sprites/
+        sprite: qui + 'sprites/v4/light',
+        sources: {
+          // "protomaps" è il nome della fonte dati usato dallo stile
+          protomaps: {
+            type: 'vector',
+            url: 'pmtiles://' + qui + 'lombardia.pmtiles',
+            // Attribuzione obbligatoria per i dati OpenStreetMap
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://protomaps.com">Protomaps</a>'
+          }
+        },
+        // Livelli dello stile "light" (chiaro) con nomi in italiano
+        layers: basemaps.layers('protomaps', basemaps.namedFlavor('light'), { lang: 'it' })
+      }
+    });
+
+    // Pulsanti + / - e bussola in alto a destra
+    mappa.addControl(new maplibregl.NavigationControl(), 'top-right');
+    // Scala grafica in basso a sinistra
+    mappa.addControl(new maplibregl.ScaleControl(), 'bottom-left');
+  </script>
+</body>
+</html>
