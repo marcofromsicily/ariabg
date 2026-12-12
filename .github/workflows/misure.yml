@@ -1,0 +1,57 @@
+# misure.yml
+# Ogni giorno scarica le misure dei sensori della provincia di Bergamo
+# del mese corrente e del mese precedente, e le salva in
+# data/misure/AAAA-MM.json (un file per mese).
+# Si può lanciare anche a mano dalla scheda "Actions" di GitHub.
+
+name: Aggiorna misure
+
+on:
+  # Ogni giorno alle 05:00 UTC (le 06:00 in Italia d'inverno, le 07:00 d'estate)
+  schedule:
+    - cron: "0 5 * * *"
+  # Pulsante "Run workflow" per lanciarla a mano
+  workflow_dispatch:
+
+# Permesso di scrivere nel repository (serve per fare il commit dei file)
+permissions:
+  contents: write
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Scarica una copia del repository
+      - name: Checkout del repository
+        uses: actions/checkout@v4
+
+      # 2. Installa Python
+      - name: Installa Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Installa la libreria requests, usata dallo script
+      - name: Installa le librerie
+        run: pip install requests
+
+      # 4. Lancia lo script dalla cartella principale del repo,
+      #    così i percorsi data/... sono quelli giusti
+      - name: Scarica le misure
+        run: python scripts/scarica_misure.py
+
+      # 5. Fa il commit SOLO se qualche file è cambiato.
+      #    "git pull --rebase" prima del push evita errori se nel frattempo
+      #    un'altra Action (es. quella delle stazioni) ha fatto un commit.
+      - name: Salva i file aggiornati
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add data/misure/
+          if git diff --staged --quiet; then
+            echo "Nessuna novità: i file sono uguali a prima."
+          else
+            git commit -m "Aggiorna misure dei sensori (automatico)"
+            git pull --rebase
+            git push
+          fi
