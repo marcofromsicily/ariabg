@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qualità dell'aria a Bergamo</title>
+  <!-- Il nostro foglio di stile -->
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <header>
+    <h1>Qualità dell'aria a Bergamo</h1>
+    <p>Dati delle stazioni ARPA Lombardia (fonte: Open Data Regione Lombardia).</p>
+  </header>
+
+  <main>
+    <!-- Qui andrà la mappa delle stazioni (la disegna js/mappa.js) -->
+    <section id="mappa">
+      <h2>Mappa delle stazioni</h2>
+      <p>In costruzione.</p>
+    </section>
+
+    <!-- Qui andranno i grafici (li disegna js/grafici.js) -->
+    <section id="grafici">
+      <h2>Grafici</h2>
+      <p>In costruzione.</p>
+    </section>
+  </main>
+
+  <!-- Gli script vanno caricati in quest'ordine:
+       prima dati.js (legge i file), poi chi usa i dati. -->
+  <script src="js/dati.js"></script>
+  <script src="js/mappa.js"></script>
+  <script src="js/grafici.js"></script>
+</body>
+</html>

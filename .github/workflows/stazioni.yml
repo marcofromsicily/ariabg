@@ -1,0 +1,53 @@
+# stazioni.yml
+# Una volta al mese scarica l'elenco aggiornato di stazioni e sensori
+# della provincia di Bergamo e lo salva in data/stazioni_sensori.geojson.
+# Si può lanciare anche a mano dalla scheda "Actions" di GitHub.
+
+name: Aggiorna stazioni
+
+on:
+  # Ogni 1° del mese alle 03:00 UTC (le 04:00 in Italia d'inverno)
+  schedule:
+    - cron: "0 3 1 * *"
+  # Pulsante "Run workflow" per lanciarla a mano
+  workflow_dispatch:
+
+# Permesso di scrivere nel repository (serve per fare il commit del file)
+permissions:
+  contents: write
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Scarica una copia del repository
+      - name: Checkout del repository
+        uses: actions/checkout@v4
+
+      # 2. Installa Python
+      - name: Installa Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 3. Installa la libreria requests, usata dallo script
+      - name: Installa le librerie
+        run: pip install requests
+
+      # 4. Lancia lo script dalla cartella principale del repo,
+      #    così il percorso data/stazioni_sensori.geojson è quello giusto
+      - name: Scarica stazioni e sensori
+        run: python scripts/scarica_stazioni.py
+
+      # 5. Fa il commit SOLO se il file è cambiato
+      - name: Salva il file aggiornato
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add data/stazioni_sensori.geojson
+          if git diff --staged --quiet; then
+            echo "Nessuna novità: il file è uguale a prima."
+          else
+            git commit -m "Aggiorna stazioni e sensori (automatico)"
+            git push
+          fi
