@@ -65,6 +65,81 @@ function creaRiquadro(contenitore, titolo, sottotitolo, colore) {
   return area;
 }
 
+// ---------------------------------------------------------------
+// Download CSV
+// ---------------------------------------------------------------
+
+// Crea il testo CSV con le misure di un sensore, una riga per misura.
+// Scelte pensate per aprire il file con Excel in italiano:
+// - separatore ";" (Excel italiano usa la virgola per i decimali)
+// - decimali con la virgola (26,6): cambia solo la scrittura, non il numero
+// Data e stato restano identici a quelli pubblicati dalla Regione.
+function creaCsv(misure, sensore, nomeInquinante) {
+  const righe = [];
+  // Prima riga: i nomi delle colonne
+  righe.push(['idsensore', 'stazione', 'inquinante', 'nometiposensore', 'unitamisura', 'data', 'valore', 'stato'].join(';'));
+  for (const m of misure) {
+    righe.push([
+      sensore.idsensore,
+      sensore.nomestazione,
+      nomeInquinante,
+      sensore.nometiposensore,
+      sensore.unitamisura,
+      m[0],                              // data, es. 2026-11-01T13:00
+      String(m[1]).replace('.', ','),    // valore, es. 26,6
+      m[2]                               // stato, es. VA
+    ].join(';'));
+  }
+  // "\r\n" è l'a capo che Excel si aspetta nei CSV
+  return righe.join('\r\n') + '\r\n';
+}
+
+// Trasforma un testo in un pezzo sicuro per un nome di file:
+// "Bergamo v.Meucci" diventa "bergamo-v-meucci"
+function perNomeFile(testo) {
+  return testo.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+// Fa scaricare al browser un file con il testo dato.
+// Il file viene creato qui nella pagina (Blob): nessuna richiesta a internet.
+function scaricaFile(testo, nomeFile) {
+  // "﻿" (BOM) all'inizio dice a Excel che il file è in UTF-8,
+  // così le lettere come µ e ³ di "µg/m³" si vedono bene
+  const blob = new Blob(['﻿' + testo], { type: 'text/csv;charset=utf-8' });
+  const indirizzo = URL.createObjectURL(blob);  // un indirizzo temporaneo per il file
+  const link = document.createElement('a');    // un link invisibile...
+  link.href = indirizzo;
+  link.download = nomeFile;                     // ...che scarica invece di aprire
+  document.body.appendChild(link);
+  link.click();                                 // lo "clicchiamo" noi
+  link.remove();
+  URL.revokeObjectURL(indirizzo);               // liberiamo la memoria
+}
+
+// Aggiunge sotto il grafico il tasto per scaricare il CSV delle sue misure
+function aggiungiTastoDownload(area, misure, sensore, inquinante) {
+  const tasto = document.createElement('button');
+  tasto.type = 'button';
+  tasto.className = 'tasto-download';
+  tasto.textContent = 'Scarica i dati (CSV)';
+  tasto.addEventListener('click', function () {
+    // Nome del file: inquinante, stazione, sensore, prima e ultima data. Es.:
+    // pm10_bergamo-v-meucci_sensore-6931_2026-11-01_2026-12-11.csv
+    const primaData = misure[0][0].slice(0, 10);
+    const ultimaData = misure[misure.length - 1][0].slice(0, 10);
+    const nomeFile = [
+      perNomeFile(inquinante.cerca),
+      perNomeFile(sensore.nomestazione),
+      'sensore-' + sensore.idsensore,
+      primaData,
+      ultimaData
+    ].join('_') + '.csv';
+    scaricaFile(creaCsv(misure, sensore, inquinante.nome), nomeFile);
+  });
+  // Il tasto va subito dopo l'area del grafico, dentro lo stesso riquadro
+  area.after(tasto);
+}
+
 // Disegna un grafico a linea con ECharts
 function disegnaGrafico(area, punti, sensore, colore, conOra) {
   const grafico = echarts.init(area, null, { locale: 'IT' });  // etichette in italiano
@@ -143,6 +218,8 @@ function disegnaGrafici(sensori, fileMesi) {
         continue;
       }
       disegnaGrafico(area, preparaPunti(misure, inquinante.passoOre), s, colore, conOra);
+      // Il CSV contiene solo le misure vere (non i punti vuoti usati per interrompere la linea)
+      aggiungiTastoDownload(area, misure, s, inquinante);
     }
   }
 }
