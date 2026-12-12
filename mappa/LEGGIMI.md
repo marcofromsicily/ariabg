@@ -9,9 +9,11 @@ il browser scarica solo file di questo sito.
 | `lombardia.pmtiles` | Le tessere (tiles) vettoriali della Lombardia, zoom 0–12, in un unico file |
 | `confine_lombardia.geojson` | Il confine usato per il ritaglio (Lombardia + circa 2 km di margine) |
 | `prova.html` | Pagina di prova: mostra la mappa centrata su Bergamo |
-| `vendor/` | Librerie JavaScript copiate qui: MapLibre GL JS 6.22.0, pmtiles.js 4.5.0, @protomaps/basemaps 5.7.2 (tutte licenza BSD-3) |
-| `fonts/` | Caratteri Noto Sans per le etichette (licenza OFL, vedi `fonts/OFL.txt`) |
-| `sprites/v4/` | Icone dello stile "light" di Protomaps |
+| `vendor/leaflet/` | Leaflet 1.9.4, la libreria della mappa (licenza BSD-2) |
+| `vendor/protomaps-leaflet.js` | protomaps-leaflet 5.1.0: legge il `.pmtiles` e disegna la mappa dentro Leaflet (licenza BSD-3) |
+
+Le etichette usano il carattere senza grazie del sistema (sans-serif), quindi
+non servono file di font.
 
 Dati della mappa: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 elaborati da [Protomaps](https://protomaps.com). L'attribuzione deve restare visibile sulla mappa.
@@ -26,8 +28,8 @@ GitHub rifiuta i file più grandi di 100 MB. Misure fatte il 12/12/2026:
 | 13 | 91 MB | in più: nomi delle vie e punti di interesse (poste, biblioteche...) |
 | 14 | 178 MB | troppo grande per GitHub |
 
-Oltre lo zoom 12 MapLibre ingrandisce le tessere che ha, quindi si può zoomare
-lo stesso fino a 17.
+Oltre lo zoom 12 la mappa ingrandisce le tessere che ha (opzione `maxDataZoom: 12`
+in `prova.html`), quindi si può zoomare lo stesso fino a 17.
 
 ## Come rifare il ritaglio (per aggiornare la mappa)
 
