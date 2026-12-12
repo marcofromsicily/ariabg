@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prova mappa di base (Lombardia)</title>
+
+  <!-- Stile di Leaflet (pulsanti di zoom, attribuzione...): copia locale, nessun CDN -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+
+  <style>
+    /* La mappa occupa tutta la finestra */
+    html, body { margin: 0; height: 100%; }
+    #mappa { position: absolute; inset: 0; }
+  </style>
+
+  <!-- Leaflet: la libreria della mappa. Crea la variabile globale "L". -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <!-- protomaps-leaflet: legge il file .pmtiles e disegna strade, acqua,
+       etichette... dentro Leaflet. Crea la variabile globale "protomapsL". -->
+  <script src="vendor/protomaps-leaflet.js"></script>
+</head>
+<body>
+  <!-- Il contenitore dove Leaflet disegna la mappa -->
+  <div id="mappa"></div>
+
+  <script>
+    // Creiamo la mappa nel <div id="mappa">
+    const mappa = L.map('mappa', {
+      maxZoom: 17,  // oltre lo zoom 12 del file la mappa ingrandisce i dati esistenti
+      minZoom: 7,   // non serve allontanarsi più di così
+      // Impediamo di uscire troppo dalla Lombardia (lì non ci sono dati)
+      maxBounds: [[44.3, 7.9], [47.1, 11.9]]  // [[sud, ovest], [nord, est]]
+    });
+
+    // Centriamo su Bergamo: [latitudine, longitudine], zoom 12
+    mappa.setView([45.6983, 9.6700], 12);
+
+    // Livello della mappa di base, preso dal file lombardia.pmtiles in questa cartella
+    const mappaDiBase = protomapsL.leafletLayer({
+      url: 'lombardia.pmtiles',  // il file con le tessere (tiles) della Lombardia
+      flavor: 'light',           // stile chiaro di Protomaps
+      lang: 'it',                // nomi in italiano, quando ci sono
+      maxDataZoom: 12,           // il file arriva fino allo zoom 12: oltre, ingrandisce quelle
+      // Attribuzione obbligatoria per i dati OpenStreetMap
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://protomaps.com">Protomaps</a>'
+    });
+    mappaDiBase.addTo(mappa);
+
+    // Scala grafica in basso a sinistra (solo chilometri, niente miglia)
+    L.control.scale({ imperial: false }).addTo(mappa);
+  </script>
+</body>
+</html>
