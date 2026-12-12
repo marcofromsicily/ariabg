@@ -6,33 +6,70 @@
   <!-- Rende la pagina leggibile anche sullo smartphone -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Qualità dell'aria a Bergamo</title>
+  <!-- Stile di Leaflet (copia locale, nessun CDN) -->
+  <link rel="stylesheet" href="mappa/vendor/leaflet/leaflet.css">
   <!-- Il nostro foglio di stile -->
   <link rel="stylesheet" href="css/stile.css">
 </head>
 <body>
   <header>
     <h1>Qualità dell'aria a Bergamo</h1>
-    <p>Dati delle stazioni ARPA Lombardia (fonte: Open Data Regione Lombardia).</p>
+    <p>
+      Le rilevazioni delle due stazioni ARPA nella città di Bergamo,
+      <span class="pallino" style="background:#257de0"></span> Bergamo v.Meucci e
+      <span class="pallino" style="background:#f47230"></span> Bergamo v.Garibaldi.
+      I valori sono mostrati esattamente come li pubblica Regione Lombardia,
+      senza medie né altri calcoli.
+    </p>
+    <!-- Qui avvio.js scrive i mesi mostrati e la data di download -->
+    <p id="info-dati">Caricamento dei dati…</p>
   </header>
 
   <main>
-    <!-- Qui andrà la mappa delle stazioni (la disegna js/mappa.js) -->
+    <!-- La mappa delle stazioni (la disegna js/mappa.js) -->
     <section id="mappa">
-      <h2>Mappa delle stazioni</h2>
-      <p>In costruzione.</p>
+      <h2>Le stazioni di Bergamo</h2>
+      <p>Tocca una stazione per vedere i suoi sensori.</p>
+      <div id="mappa-leaflet"></div>
     </section>
 
-    <!-- Qui andranno i grafici (li disegna js/grafici.js) -->
+    <!-- I grafici (li disegna js/grafici.js) -->
     <section id="grafici">
-      <h2>Grafici</h2>
-      <p>In costruzione.</p>
+      <p>
+        Ogni linea è fatta dei singoli valori pubblicati dalla Regione.
+        Dove la linea si interrompe, per quell'ora o giorno la Regione non ha pubblicato un valore.
+        I valori non ancora validati (stato diverso da "VA") sono segnati con un cerchietto vuoto.
+        Passa sul grafico per leggere data, valore e stato.
+      </p>
+      <div id="elenco-grafici"></div>
     </section>
   </main>
 
-  <!-- Gli script vanno caricati in quest'ordine:
-       prima dati.js (legge i file), poi chi usa i dati. -->
+  <footer>
+    <p>
+      Fonte dei dati: Regione Lombardia, Open Data,
+      dataset <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>
+      (rilevazioni) e
+      <a href="https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt">Stazioni qualità dell'aria</a>
+      (stazioni e sensori).
+    </p>
+    <p>
+      Mappa: © OpenStreetMap contributors, Protomaps. Grafici: Apache ECharts.
+    </p>
+  </footer>
+
+  <!-- Librerie, tutte copiate nel sito (nessun CDN) -->
+  <script src="mappa/vendor/leaflet/leaflet.js"></script>
+  <script src="mappa/vendor/protomaps-leaflet.js"></script>
+  <script src="vendor/echarts/echarts.min.js"></script>
+  <!-- Traduzione italiana di ECharts (mesi, giorni...) -->
+  <script src="vendor/echarts/langIT.js"></script>
+
+  <!-- I nostri script, in quest'ordine: prima dati.js (legge i file),
+       poi chi usa i dati, infine avvio.js che fa partire tutto. -->
   <script src="js/dati.js"></script>
   <script src="js/mappa.js"></script>
   <script src="js/grafici.js"></script>
+  <script src="js/avvio.js"></script>
 </body>
 </html>
