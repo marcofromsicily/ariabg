@@ -1,5 +1,4 @@
-/* stile.css: l'aspetto della pagina.
-   Per ora solo poche regole di base. */
+/* stile.css: l'aspetto della pagina. */
 
 /* Carattere semplice e leggibile, margini comodi */
 body {
@@ -8,9 +7,64 @@ body {
   max-width: 960px;
   padding: 1rem;
   line-height: 1.5;
+  color: #191919;
 }
 
 /* Un po' di spazio tra le sezioni */
 section {
   margin-bottom: 2rem;
+}
+
+/* Il pallino colorato che indica una stazione nel testo */
+.pallino {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+
+/* Il riquadro della mappa: Leaflet ha bisogno di un'altezza precisa */
+#mappa-leaflet {
+  height: 420px;
+  border-radius: 8px;
+}
+
+/* Nella lista dei sensori del fumetto togliamo un po' di spazio */
+.leaflet-popup-content ul {
+  margin: 0.3em 0 0;
+  padding-left: 1.2em;
+}
+
+/* Il riquadro di un grafico, con la striscia colorata della stazione a sinistra */
+.grafico {
+  margin: 0 0 1.5rem;
+  padding-left: 0.8rem;
+  border-left: 6px solid #666666;  /* il colore vero lo mette grafici.js */
+}
+
+.grafico h3 {
+  margin: 0;
+}
+
+.grafico figcaption {
+  color: #666666;
+  font-size: 0.9rem;
+}
+
+/* L'area dove ECharts disegna: anche qui serve un'altezza */
+.area-grafico {
+  height: 320px;
+}
+
+/* Messaggio quando un sensore non ha dati */
+.nessun-dato {
+  padding: 2rem 0;
+  color: #666666;
+}
+
+footer {
+  border-top: 1px solid #e6e6e6;
+  font-size: 0.9rem;
+  color: #666666;
 }
