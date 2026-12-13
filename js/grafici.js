@@ -213,7 +213,9 @@ function disegnaGrafici(sensori, fileMesi) {
       const s = f.properties;
       const colore = coloreStazione(s.idstazione);  // stessa funzione della mappa
       const conOra = inquinante.passoOre < 24;       // per i dati orari mostriamo anche l'ora
-      const misure = misureDelSensore(fileMesi, s.idsensore);
+      // Tutte le misure caricate, poi solo quelle degli ultimi 10 giorni.
+      // Il grafico e il CSV usano le stesse misure.
+      const misure = soloUltimiGiorni(misureDelSensore(fileMesi, s.idsensore));
 
       const titolo = inquinante.nome + ' · Stazione ' + s.nomestazione;
       const sottotitolo = 'Rilevazioni della stazione ' + s.nomestazione +
@@ -224,7 +226,7 @@ function disegnaGrafici(sensori, fileMesi) {
 
       if (misure.length === 0) {
         area.className = 'nessun-dato';
-        area.textContent = 'Nessun dato pubblicato per questo periodo.';
+        area.textContent = 'Nessun dato pubblicato negli ultimi ' + GIORNI_MOSTRATI + ' giorni.';
         continue;
       }
       disegnaGrafico(area, preparaPunti(misure, inquinante.passoOre), s, colore, conOra);

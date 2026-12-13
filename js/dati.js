@@ -5,6 +5,9 @@
 // Il comune di cui mostriamo le stazioni (deve essere scritto come nel campo "comune")
 const COMUNE = 'Bergamo';
 
+// Quanti giorni mostrare nei grafici: oggi e i 9 giorni prima
+const GIORNI_MOSTRATI = 10;
+
 // Scarica un file JSON. Se il file non c'è (ad esempio il mese non è ancora
 // stato scaricato dalla Action) restituisce null invece di bloccare la pagina.
 async function leggiJson(indirizzo) {
@@ -49,6 +52,27 @@ async function caricaMisure() {
     if (file) fileMesi.push(file);  // i mesi mancanti vengono semplicemente saltati
   }
   return fileMesi;
+}
+
+// Il primo istante del periodo mostrato, scritto come le date della Regione:
+// ad esempio, se oggi è il 13/12/2026, restituisce "2026-12-04T00:00".
+function inizioPeriodo() {
+  const oggi = new Date();
+  // Mezzanotte di 9 giorni fa (new Date gestisce da solo il cambio di mese e anno)
+  const inizio = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() - (GIORNI_MOSTRATI - 1));
+  const giorno = String(inizio.getDate()).padStart(2, '0');
+  return nomeMese(inizio) + '-' + giorno + 'T00:00';
+}
+
+// Tiene solo le misure dal primo giorno del periodo in poi.
+// Le date "AAAA-MM-GGTHH:MM" si possono confrontare come testo:
+// l'ordine alfabetico è anche l'ordine nel tempo.
+// Le misure tenute restano identiche, le altre semplicemente non si mostrano.
+function soloUltimiGiorni(misure) {
+  const inizio = inizioPeriodo();
+  return misure.filter(function (m) {
+    return m[0] >= inizio;
+  });
 }
 
 // Mette in fila, in un'unica lista, le misure di un sensore prese da tutti i mesi caricati.
