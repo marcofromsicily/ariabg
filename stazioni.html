@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stazioni - Qualità dell'aria a Bergamo</title>
+  <!-- Stile di Leaflet (copia locale, nessun CDN) -->
+  <link rel="stylesheet" href="mappa/vendor/leaflet/leaflet.css">
+  <!-- Il nostro foglio di stile -->
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Le stazioni della provincia di Bergamo</h1>
+      <p>
+        Le stazioni di misura della qualità dell'aria di ARPA Lombardia attive in provincia di Bergamo.
+        Scegli una stazione per vedere i grafici di tutti i suoi sensori.
+      </p>
+    </section>
+
+    <!-- La mappa di tutte le stazioni (la disegna js/mappa.js) -->
+    <section>
+      <p>Tocca un pallino per vedere i sensori della stazione. <span class="solo-touch">Usa due dita per spostare la mappa.</span></p>
+      <div id="mappa-leaflet" class="mappa"></div>
+    </section>
+
+    <!-- Un bottone per stazione (li crea js/stazioni.js) -->
+    <section>
+      <h2>Apri i dati di una stazione</h2>
+      <ul id="elenco-stazioni" class="elenco-bottoni"></ul>
+    </section>
+  </main>
+
+  <!-- Piede della pagina: uguale in tutte le pagine del sito -->
+  <footer>
+    <!-- Dichiarazione breve di indipendenza -->
+    <p>
+      Fonte dei dati: Regione Lombardia, Open Data
+      (<a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>).
+      Sito indipendente, non affiliato a Regione Lombardia né ad ARPA Lombardia.
+    </p>
+    <!-- I link alle pagine di servizio -->
+    <nav class="link-piede">
+      <a href="crediti.html">Fonti e licenze</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/marcofromsicily/ariabg">Codice sorgente del sito</a>
+    </nav>
+    <!-- Diritti d'autore e licenza del codice -->
+    <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
+  </footer>
+
+  <!-- Librerie, tutte copiate nel sito (nessun CDN) -->
+  <script src="mappa/vendor/leaflet/leaflet.js"></script>
+  <script src="mappa/vendor/protomaps-leaflet.js"></script>
+
+  <!-- I nostri script: prima quelli comuni, per ultimo quello della pagina -->
+  <script src="js/menu.js"></script>
+  <script src="js/dati.js"></script>
+  <script src="js/mappa.js"></script>
+  <script src="js/stazioni.js"></script>
+</body>
+</html>

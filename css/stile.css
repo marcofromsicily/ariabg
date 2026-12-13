@@ -5,9 +5,67 @@ body {
   font-family: system-ui, sans-serif;
   margin: 0 auto;
   max-width: 960px;
-  padding: 1rem;
+  padding: 0 1rem 1rem;
   line-height: 1.5;
   color: #191919;
+}
+
+/* ---------- Barra in alto e menù ad hamburger ---------- */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;             /* il menù aperto va sulla riga sotto */
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+.nome-sito {
+  font-weight: 700;
+  color: #191919;
+  text-decoration: none;
+}
+
+/* Il tasto ☰: grande abbastanza per un dito */
+.tasto-menu {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  font: inherit;
+  background: #ffffff;
+  border: 1px solid #b3b3b3;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Le voci del menù, una sotto l'altra, su tutta la larghezza */
+.menu {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu a {
+  padding: 0.7rem 0.5rem;
+  border-top: 1px solid #e6e6e6;
+  color: #191919;
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+
+/* La voce della pagina in cui siamo */
+.menu a[aria-current="page"] {
+  font-weight: 700;
+  border-left: 4px solid #257de0;
+}
+
+.intro h1 {
+  margin: 1rem 0 0.5rem;
 }
 
 /* Un po' di spazio tra le sezioni */
@@ -25,9 +83,15 @@ section {
 }
 
 /* Il riquadro della mappa: Leaflet ha bisogno di un'altezza precisa */
-#mappa-leaflet {
+.mappa {
   height: 420px;
   border-radius: 8px;
+  z-index: 0;   /* tiene i livelli di Leaflet sotto la barra dei periodi e il menù */
+}
+
+/* La mappa della singola stazione è più bassa */
+.mappa-piccola {
+  height: 300px;
 }
 
 /* Nella lista dei sensori del fumetto togliamo un po' di spazio */
@@ -63,16 +127,24 @@ section {
   color: #666666;
 }
 
+/* Il testo con il periodo mostrato e la data di download */
+.info-dati {
+  color: #444444;
+  font-size: 0.95rem;
+}
+
 footer {
   border-top: 1px solid #e6e6e6;
   font-size: 0.9rem;
   color: #666666;
 }
 
-/* Il tasto "Scarica i dati (CSV)" sotto ogni grafico */
+/* Il tasto "Scarica i dati (CSV)" sotto ogni grafico:
+   alto almeno 44 pixel, la misura comoda per un dito */
 .tasto-download {
   margin-top: 0.4rem;
-  padding: 0.4rem 0.9rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
   font: inherit;
   font-size: 0.9rem;
   color: #191919;
@@ -86,24 +158,47 @@ footer {
   background: #f2f2f2;
 }
 
-/* Il riquadro "Avvertenze sui dati" in home: bordo e sfondo color ambra
+/* Il riquadro "Avvertenze sui dati": bordo e sfondo color ambra
    perché si noti subito, testo scuro per leggerlo bene */
 .avvertenze {
   margin: 0 0 2rem;
-  padding: 0.8rem 1rem;
+  padding: 0.6rem 1rem;
   background: #fff8e6;
   border: 1px solid #f0c36d;
   border-left: 6px solid #e0a020;
   border-radius: 8px;
 }
 
-.avvertenze h2 {
-  margin: 0 0 0.4rem;
-  font-size: 1.1rem;
-}
-
 .avvertenze p {
   margin: 0.4rem 0;
+}
+
+/* La riga sempre visibile dei riquadri apribili (<details>) */
+summary {
+  cursor: pointer;
+  padding: 0.3rem 0;
+}
+
+/* "Leggi di più" sembra un link; quando il riquadro è aperto non serve più */
+.leggi-di-piu {
+  color: #0b5cad;
+  text-decoration: underline;
+}
+
+details[open] .leggi-di-piu {
+  display: none;
+}
+
+/* Il riquadro "Come leggere i grafici" */
+.istruzioni {
+  margin: 0 0 1rem;
+  padding: 0.3rem 1rem;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.istruzioni summary {
+  font-weight: 600;
 }
 
 /* I link del piede di pagina, uno accanto all'altro (vanno a capo su schermi stretti) */
@@ -125,4 +220,167 @@ th, td {
   vertical-align: top;
   padding: 0.4rem 0.6rem;
   border-bottom: 1px solid #e6e6e6;
+}
+
+/* ---------- Bottoni del periodo (pagine stazione e inquinante) ---------- */
+
+/* Restano attaccati in alto mentre si scorre la pagina (position: sticky) */
+.periodo {
+  position: sticky;
+  top: 0;
+  z-index: 10;                 /* sopra i grafici */
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  background: #ffffff;
+  border-bottom: 1px solid #e6e6e6;
+}
+
+.periodo button {
+  flex: 1;                     /* sul telefono si dividono la larghezza */
+  max-width: 12rem;
+  min-height: 44px;
+  font: inherit;
+  background: #ffffff;
+  border: 1px solid #b3b3b3;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Il periodo scelto */
+.periodo button[aria-pressed="true"] {
+  background: #191919;
+  color: #ffffff;
+  border-color: #191919;
+}
+
+/* ---------- Elenchi di bottoni (stazioni, inquinanti) ---------- */
+
+.elenco-bottoni {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.6rem;
+}
+
+.bottone-elenco {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  padding: 0.7rem 0.9rem;
+  color: #191919;
+  text-decoration: none;
+  border: 1px solid #d0d0d0;       /* per le stazioni, stazioni.js aggiunge a sinistra il loro colore */
+  border-radius: 6px;
+}
+
+.bottone-elenco:hover {
+  background: #f2f2f2;
+}
+
+.bottone-elenco span {
+  color: #555555;
+  font-size: 0.9rem;
+}
+
+/* ---------- Schede degli ultimi valori (home) ---------- */
+
+.schede {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.scheda {
+  padding: 0.8rem 1rem;
+  border: 1px solid #e0e0e0;
+  border-top: 6px solid #666666;   /* il colore della stazione lo mette home.js */
+  border-radius: 8px;
+}
+
+.scheda h3 {
+  margin: 0 0 0.6rem;
+}
+
+/* I valori, in una griglia di riquadri */
+.valori {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.5rem;
+}
+
+.valore {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  background: #f5f7fa;
+  border-radius: 6px;
+}
+
+.valore-nome {
+  font-size: 0.85rem;
+  color: #444444;
+}
+
+.valore-numero {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.valore-numero small {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.valore-quando {
+  font-size: 0.8rem;
+  color: #555555;
+}
+
+.nota {
+  font-size: 0.85rem;
+  color: #555555;
+}
+
+/* La frase "Usa due dita..." serve solo su telefono e tablet */
+.solo-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .solo-touch {
+    display: inline;
+  }
+}
+
+/* ---------- Telefono: schermi stretti ---------- */
+
+@media (max-width: 699px) {
+  /* Titoli meno grandi, così si arriva prima ai dati */
+  .intro h1 {
+    font-size: 1.6rem;
+  }
+
+  /* Mappa più bassa, così si vede anche il resto della pagina */
+  .mappa {
+    height: 260px;
+  }
+
+  .mappa-piccola {
+    height: 200px;
+  }
+
+  /* Grafici un po' più bassi */
+  .area-grafico {
+    height: 260px;
+  }
+
+  .grafico {
+    padding-left: 0.6rem;
+  }
+
+  section {
+    margin-bottom: 1.5rem;
+  }
 }

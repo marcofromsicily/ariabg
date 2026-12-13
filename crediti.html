@@ -10,15 +10,27 @@
   <link rel="stylesheet" href="css/stile.css">
 </head>
 <body>
-  <header>
-    <!-- Link per tornare alla pagina principale -->
-    <p><a href="./">← Qualità dell'aria a Bergamo</a></p>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
+  </header>
+
+  <div class="intro">
     <h1>Fonti, attribuzioni e licenze</h1>
     <p>
       Da dove vengono i dati, la mappa e le librerie usate da questo sito,
       e con quale licenza si possono riusare.
     </p>
-  </header>
+  </div>
 
   <main>
     <!-- 1. I dati sulla qualità dell'aria -->
@@ -79,7 +91,7 @@
         </tr>
         <tr>
           <td><a href="https://echarts.apache.org">Apache ECharts</a></td>
-          <td>Grafici</td>
+          <td>Grafici (versione 6.1.0 ridotta ai soli grafici a linee, senza modifiche al codice)</td>
           <td><a href="vendor/echarts/LICENSE">Apache 2.0</a> (<a href="vendor/echarts/NOTICE">NOTICE</a>)</td>
         </tr>
       </table>
@@ -115,5 +127,7 @@
     <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
   </footer>
 
+  <!-- Il menù ad hamburger -->
+  <script src="js/menu.js"></script>
 </body>
 </html>

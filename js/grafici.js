@@ -1,33 +1,45 @@
-// grafici.js: disegna i grafici nella sezione #grafici con Apache ECharts.
-// Un grafico per ogni inquinante e per ogni stazione di Bergamo che lo misura.
+// grafici.js: disegna i grafici con Apache ECharts (versione ridotta in vendor/echarts/).
+// Un grafico = un sensore di una stazione. Il titolo dice sempre di quale stazione si tratta.
 // I valori sono quelli pubblicati dalla Regione, uno per uno: nessuna media, nessuna somma.
 
-// Gli inquinanti da mostrare. "cerca" è l'inizio del campo nometiposensore della Regione.
-// "passoOre" è ogni quante ore la Regione pubblica un valore per quel sensore:
-// serve solo a capire dove mancano dei dati, per interrompere la linea in quei punti.
-const INQUINANTI = [
-  { cerca: 'PM10',              nome: 'PM10 (polveri sottili)',  passoOre: 24 },  // un valore al giorno
-  { cerca: 'Biossido di Azoto', nome: 'NO₂ (biossido di azoto)', passoOre: 1 },   // un valore all'ora
-  { cerca: 'Ozono',             nome: 'O₃ (ozono)',              passoOre: 1 }    // un valore all'ora
-];
+// I grafici ECharts già disegnati nella pagina: servono per adattarli
+// quando cambia la larghezza della finestra e per cancellarli quando cambia il periodo.
+let graficiAttivi = [];
 
-// Trasforma "2026-11-01T13:00" in "01/11/2026 13:00" (solo il formato del testo, non il dato)
-function dataLeggibile(testo, conOra) {
-  const anno = testo.slice(0, 4), mese = testo.slice(5, 7), giorno = testo.slice(8, 10);
-  const ora = testo.slice(11, 16);
-  return giorno + '/' + mese + '/' + anno + (conOra ? ' ' + ora : '');
+// Un solo "ascoltatore" per tutta la pagina: se la finestra cambia larghezza, i grafici si adattano
+window.addEventListener('resize', function () {
+  for (const g of graficiAttivi) g.resize();
+});
+
+// I grafici si disegnano solo quando stanno per comparire sullo schermo:
+// così una pagina con tanti grafici si apre più in fretta.
+// "rootMargin" = comincia a disegnare quando il grafico è a 300 pixel dallo schermo.
+const osservatoreGrafici = new IntersectionObserver(function (elementi) {
+  for (const e of elementi) {
+    if (e.isIntersecting) {
+      osservatoreGrafici.unobserve(e.target);  // basta disegnarlo una volta
+      e.target.disegnaOra();                   // la funzione la mette creaGrafico()
+    }
+  }
+}, { rootMargin: '300px' });
+
+// Cancella tutti i grafici di un contenitore (prima di ridisegnarli con un altro periodo)
+function svuotaGrafici(contenitore) {
+  for (const g of graficiAttivi) g.dispose();  // libera la memoria usata da ECharts
+  graficiAttivi = [];
+  contenitore.innerHTML = '';
 }
 
 // Prepara i punti per ECharts a partire dalle misure [data, valore, stato].
 // Se tra due misure passa più tempo del previsto (dati mancanti), inseriamo
 // un punto vuoto (null): NON è un dato, serve solo a far interrompere la linea,
 // così il grafico non "inventa" un collegamento dove la Regione non ha valori.
-function preparaPunti(misure, passoOre) {
+function preparaPunti(misure, ore) {
   const punti = [];
   let tempoPrecedente = null;
   for (const m of misure) {
     const tempo = new Date(m[0]).getTime();  // la data in millisecondi, per confrontarla
-    if (tempoPrecedente !== null && tempo - tempoPrecedente > passoOre * 3600 * 1000 * 1.5) {
+    if (tempoPrecedente !== null && tempo - tempoPrecedente > ore * 3600 * 1000 * 1.5) {
       punti.push({ value: [m[0], null] });   // buco: la linea si interrompe qui
     }
     const validato = m[2] === 'VA';
@@ -41,28 +53,6 @@ function preparaPunti(misure, passoOre) {
     tempoPrecedente = tempo;
   }
   return punti;
-}
-
-// Crea nella pagina il riquadro di un grafico e restituisce il <div> dove disegnarlo
-function creaRiquadro(contenitore, titolo, sottotitolo, colore) {
-  const figura = document.createElement('figure');
-  figura.className = 'grafico';
-  figura.style.borderLeftColor = colore;  // la striscia colorata = la stazione sulla mappa
-
-  const h3 = document.createElement('h3');
-  h3.textContent = titolo;
-  figura.appendChild(h3);
-
-  const didascalia = document.createElement('figcaption');
-  didascalia.textContent = sottotitolo;
-  figura.appendChild(didascalia);
-
-  const area = document.createElement('div');
-  area.className = 'area-grafico';
-  figura.appendChild(area);
-
-  contenitore.appendChild(figura);
-  return area;
 }
 
 // ---------------------------------------------------------------
@@ -83,7 +73,7 @@ function traVirgolette(testo) {
 // - decimali con la virgola (26,6): cambia solo la scrittura, non il numero
 // - testi tra virgolette, numeri senza
 // Data e stato restano identici a quelli pubblicati dalla Regione.
-function creaCsv(misure, sensore, nomeInquinante) {
+function creaCsv(misure, sensore) {
   const righe = [];
   // Prima riga: i nomi delle colonne
   const colonne = ['idsensore', 'stazione', 'inquinante', 'nometiposensore', 'unitamisura', 'data', 'valore', 'stato'];
@@ -92,7 +82,7 @@ function creaCsv(misure, sensore, nomeInquinante) {
     righe.push([
       sensore.idsensore,                       // numero del sensore, es. 6931
       traVirgolette(sensore.nomestazione),
-      traVirgolette(nomeInquinante),
+      traVirgolette(nomeInquinante(sensore.nometiposensore)),
       traVirgolette(sensore.nometiposensore),
       traVirgolette(sensore.unitamisura),
       traVirgolette(m[0]),                     // data, es. "2026-11-01T13:00"
@@ -104,18 +94,12 @@ function creaCsv(misure, sensore, nomeInquinante) {
   return righe.join('\r\n') + '\r\n';
 }
 
-// Trasforma un testo in un pezzo sicuro per un nome di file:
-// "Bergamo v.Meucci" diventa "bergamo-v-meucci"
-function perNomeFile(testo) {
-  return testo.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
 // Fa scaricare al browser un file con il testo dato.
 // Il file viene creato qui nella pagina (Blob): nessuna richiesta a internet.
 function scaricaFile(testo, nomeFile) {
-  // "\uFEFF" (BOM) è un segno invisibile all'inizio del file che dice a
+  // "﻿" (BOM) è un segno invisibile all'inizio del file che dice a
   // LibreOffice Calc che il file è in UTF-8: così µ e ³ di "µg/m³" si vedono bene
-  const blob = new Blob(['\uFEFF' + testo], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(['﻿' + testo], { type: 'text/csv;charset=utf-8' });
   const indirizzo = URL.createObjectURL(blob);  // un indirizzo temporaneo per il file
   const link = document.createElement('a');    // un link invisibile...
   link.href = indirizzo;
@@ -126,54 +110,73 @@ function scaricaFile(testo, nomeFile) {
   URL.revokeObjectURL(indirizzo);               // liberiamo la memoria
 }
 
-// Aggiunge sotto il grafico il tasto per scaricare il CSV delle sue misure
-function aggiungiTastoDownload(area, misure, sensore, inquinante) {
+// Crea il tasto per scaricare il CSV delle stesse misure del grafico
+function creaTastoDownload(misure, sensore) {
   const tasto = document.createElement('button');
   tasto.type = 'button';
   tasto.className = 'tasto-download';
   tasto.textContent = 'Scarica i dati (CSV)';
   tasto.addEventListener('click', function () {
     // Nome del file: inquinante, stazione, sensore, prima e ultima data. Es.:
-    // pm10_bergamo-v-meucci_sensore-6931_2026-11-01_2026-12-11.csv
+    // pm10-sm2005_bergamo-v-meucci_sensore-6931_2026-11-14_2026-12-12.csv
     const primaData = misure[0][0].slice(0, 10);
     const ultimaData = misure[misure.length - 1][0].slice(0, 10);
     const nomeFile = [
-      perNomeFile(inquinante.cerca),
+      perNomeFile(sensore.nometiposensore),
       perNomeFile(sensore.nomestazione),
       'sensore-' + sensore.idsensore,
       primaData,
       ultimaData
     ].join('_') + '.csv';
-    scaricaFile(creaCsv(misure, sensore, inquinante.nome), nomeFile);
+    scaricaFile(creaCsv(misure, sensore), nomeFile);
   });
-  // Il tasto va subito dopo l'area del grafico, dentro lo stesso riquadro
-  area.after(tasto);
+  return tasto;
 }
 
-// Disegna un grafico a linea con ECharts
+// ---------------------------------------------------------------
+// Il grafico
+// ---------------------------------------------------------------
+
+// Disegna un grafico a linea con ECharts nel <div> "area"
 function disegnaGrafico(area, punti, sensore, colore, conOra) {
+  const touch = schermoTouch();  // funzione di mappa.js
   const grafico = echarts.init(area, null, { locale: 'IT' });  // etichette in italiano
+  // Lo zoom:
+  // - con il mouse: rotellina sul grafico e barra in basso da trascinare
+  // - sul telefono: si allarga e si stringe con due dita; un dito resta libero
+  //   di far scorrere la pagina (per questo niente barra e niente trascinamento)
+  const zoom = touch
+    ? [{ type: 'inside', moveOnMouseMove: false, preventDefaultMouseMove: false }]
+    : [{ type: 'inside' }, { type: 'slider', height: 28, bottom: 10 }];
+
   grafico.setOption({
-    grid: { left: 50, right: 20, top: 30, bottom: 70 },
+    grid: { left: 50, right: 20, top: 30, bottom: touch ? 30 : 75 },
     tooltip: {
-      trigger: 'axis',  // il fumetto segue il mouse lungo l'asse del tempo
+      trigger: 'axis',  // il fumetto segue il mouse (o il dito) lungo l'asse del tempo
+      confine: true,    // il fumetto resta dentro il grafico, anche sul telefono
       formatter: function (elementi) {
         const e = elementi[0];
         if (e.value[1] === null) return '';  // punto vuoto: nessun dato
         const stato = e.data.stato === 'VA' ? 'VA (validato)' : e.data.stato + ' (non ancora validato)';
         return dataLeggibile(e.value[0], conOra) + '<br>' +
-          '<strong>' + e.value[1] + ' ' + sensore.unitamisura + '</strong><br>' +
+          '<strong>' + String(e.value[1]).replace('.', ',') + ' ' + sensore.unitamisura + '</strong><br>' +
           'Stato: ' + stato;
       }
     },
-    xAxis: { type: 'time' },
+    xAxis: {
+      type: 'time',
+      // Le etichette dell'asse: "5 dic" invece del solo "5"
+      axisLabel: {
+        hideOverlap: true,
+        formatter: { year: '{yyyy}', month: '{MMM}', day: '{d} {MMM}', hour: '{HH}:{mm}', minute: '{HH}:{mm}' }
+      }
+    },
     yAxis: {
       type: 'value',
       name: sensore.unitamisura,  // unità di misura sopra l'asse
       splitLine: { lineStyle: { color: '#e6e6e6' } }
     },
-    // Zoom: rotellina/dita sul grafico e barra in basso
-    dataZoom: [{ type: 'inside' }, { type: 'slider', height: 22, bottom: 12 }],
+    dataZoom: zoom,
     series: [{
       type: 'line',
       data: punti,
@@ -183,55 +186,50 @@ function disegnaGrafico(area, punti, sensore, colore, conOra) {
       itemStyle: { color: colore }
     }]
   });
-  // Se cambia la larghezza della finestra, il grafico si adatta
-  window.addEventListener('resize', function () { grafico.resize(); });
+  graficiAttivi.push(grafico);
 }
 
-// Disegna tutti i grafici. "sensori" = sensori di Bergamo, "fileMesi" = file delle misure.
-function disegnaGrafici(sensori, fileMesi) {
-  const contenitore = document.getElementById('elenco-grafici');
+// Aggiunge al contenitore il riquadro completo di un sensore:
+// titolo con il nome della stazione, didascalia, grafico (o "nessun dato") e tasto CSV.
+// - sensore: le proprietà del sensore dal GeoJSON della Regione
+// - misure: le misure del periodo scelto, già filtrate
+// - giorni: quanti giorni copre il periodo (solo per il messaggio "nessun dato")
+function aggiungiGrafico(contenitore, sensore, misure, giorni) {
+  const colore = coloreStazione(sensore.idstazione);  // funzione di mappa.js
+  const ore = passoOre(misure);                       // 1 = orario, 24 = giornaliero
+  const conOra = ore < 24;                            // per i dati orari mostriamo anche l'ora
 
-  for (const inquinante of INQUINANTI) {
-    // Titolo della sezione dell'inquinante
-    const h2 = document.createElement('h2');
-    h2.textContent = inquinante.nome;
-    contenitore.appendChild(h2);
+  const figura = document.createElement('figure');
+  figura.className = 'grafico';
+  figura.style.borderLeftColor = colore;  // la striscia colorata = la stazione sulla mappa
 
-    // I sensori di Bergamo che misurano questo inquinante (uno per stazione)
-    const trovati = sensori.filter(function (f) {
-      return f.properties.nometiposensore.startsWith(inquinante.cerca);
-    });
+  const h3 = document.createElement('h3');
+  h3.textContent = nomeInquinante(sensore.nometiposensore) + ' · Stazione ' + sensore.nomestazione;
+  figura.appendChild(h3);
 
-    if (trovati.length === 0) {
-      const p = document.createElement('p');
-      p.textContent = 'Nessuna stazione di Bergamo misura questo inquinante.';
-      contenitore.appendChild(p);
-      continue;
-    }
+  const didascalia = document.createElement('figcaption');
+  let testo = 'Rilevazioni della stazione ' + sensore.nomestazione +
+    ' (sensore ' + sensore.idsensore + ', "' + sensore.nometiposensore + '")';
+  if (misure.length > 0) testo += ', ' + (conOra ? 'un valore all\'ora' : 'un valore al giorno');
+  didascalia.textContent = testo + ', in ' + sensore.unitamisura + '.';
+  figura.appendChild(didascalia);
 
-    for (const f of trovati) {
-      const s = f.properties;
-      const colore = coloreStazione(s.idstazione);  // stessa funzione della mappa
-      const conOra = inquinante.passoOre < 24;       // per i dati orari mostriamo anche l'ora
-      // Tutte le misure caricate, poi solo quelle degli ultimi 10 giorni.
-      // Il grafico e il CSV usano le stesse misure.
-      const misure = soloUltimiGiorni(misureDelSensore(fileMesi, s.idsensore));
+  const area = document.createElement('div');
+  figura.appendChild(area);
+  contenitore.appendChild(figura);
 
-      const titolo = inquinante.nome + ' · Stazione ' + s.nomestazione;
-      const sottotitolo = 'Rilevazioni della stazione ' + s.nomestazione +
-        ' (sensore ' + s.idsensore + ', "' + s.nometiposensore + '"), ' +
-        (conOra ? 'un valore all\'ora' : 'un valore al giorno') +
-        ', in ' + s.unitamisura + '.';
-      const area = creaRiquadro(contenitore, titolo, sottotitolo, colore);
-
-      if (misure.length === 0) {
-        area.className = 'nessun-dato';
-        area.textContent = 'Nessun dato pubblicato negli ultimi ' + GIORNI_MOSTRATI + ' giorni.';
-        continue;
-      }
-      disegnaGrafico(area, preparaPunti(misure, inquinante.passoOre), s, colore, conOra);
-      // Il CSV contiene solo le misure vere (non i punti vuoti usati per interrompere la linea)
-      aggiungiTastoDownload(area, misure, s, inquinante);
-    }
+  if (misure.length === 0) {
+    area.className = 'nessun-dato';
+    area.textContent = 'Nessun dato pubblicato negli ultimi ' + giorni + ' giorni.';
+    return;
   }
+
+  area.className = 'area-grafico';
+  // Il disegno vero lo fa l'osservatore, quando il riquadro arriva vicino allo schermo
+  area.disegnaOra = function () {
+    disegnaGrafico(area, preparaPunti(misure, ore), sensore, colore, conOra);
+  };
+  osservatoreGrafici.observe(area);
+  // Il CSV contiene solo le misure vere (non i punti vuoti usati per interrompere la linea)
+  figura.appendChild(creaTastoDownload(misure, sensore));
 }

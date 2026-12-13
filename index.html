@@ -12,57 +12,96 @@
   <link rel="stylesheet" href="css/stile.css">
 </head>
 <body>
-  <header>
-    <h1>Qualità dell'aria a Bergamo</h1>
-    <p>
-      Le rilevazioni delle due stazioni ARPA nella città di Bergamo,
-      <span class="pallino" style="background:#257de0"></span> Bergamo v.Meucci e
-      <span class="pallino" style="background:#f47230"></span> Bergamo v.Garibaldi.
-      I valori sono mostrati esattamente come li pubblica Regione Lombardia,
-      senza medie né altri calcoli.
-    </p>
-    <!-- Qui avvio.js scrive i mesi mostrati e la data di download -->
-    <p id="info-dati">Caricamento dei dati…</p>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
   </header>
 
-  <!-- Avvertenze sui dati: messe in alto perché si leggano prima di tutto -->
-  <aside class="avvertenze" aria-labelledby="titolo-avvertenze">
-    <h2 id="titolo-avvertenze">Avvertenze sui dati</h2>
-    <p>
-      I dati mostrati provengono dal portale Open Data di Regione Lombardia e vengono
-      copiati automaticamente da uno script, una volta al giorno. Lo script potrebbe
-      contenere errori, saltare degli aggiornamenti o non riportare correzioni pubblicate
-      in seguito dalla Regione. Le misure possono inoltre essere provvisorie o non ancora validate.
-    </p>
-    <p>
-      Questo sito è indipendente e non è affiliato a Regione Lombardia né ad ARPA Lombardia.
-      Per i dati ufficiali scaricali direttamente dal
-      <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">portale della Regione</a>.
-      Per allerte e provvedimenti antismog fai riferimento ad
-      <a href="https://www.arpalombardia.it">ARPA Lombardia</a> e al tuo Comune.
-    </p>
-  </aside>
-
   <main>
+    <!-- Introduzione -->
+    <section class="intro">
+      <h1>Qualità dell'aria a Bergamo</h1>
+      <p>
+        Le rilevazioni delle due stazioni ARPA nella città di Bergamo,
+        <span class="pallino" style="background:#257de0"></span> Bergamo v.Meucci e
+        <span class="pallino" style="background:#f47230"></span> Bergamo v.Garibaldi.
+        I valori sono mostrati esattamente come li pubblica Regione Lombardia,
+        senza medie né altri calcoli.
+      </p>
+      <!-- Qui home.js scrive il periodo mostrato e la data di download -->
+      <p id="info-dati" class="info-dati">Caricamento dei dati…</p>
+    </section>
+
+    <!-- Avvertenze sui dati: aperte su computer, ridotte a una riga sul telefono (js/menu.js) -->
+    <details class="avvertenze aperto-su-schermo-largo">
+      <summary>
+        <strong>Avvertenze sui dati:</strong> copiati in automatico, possono contenere errori.
+        <span class="leggi-di-piu">Leggi di più</span>
+      </summary>
+      <p>
+        I dati mostrati provengono dal portale Open Data di Regione Lombardia e vengono
+        copiati automaticamente da uno script, una volta al giorno. Lo script potrebbe
+        contenere errori, saltare degli aggiornamenti o non riportare correzioni pubblicate
+        in seguito dalla Regione. Le misure possono inoltre essere provvisorie o non ancora validate.
+      </p>
+      <p>
+        Questo sito è indipendente e non è affiliato a Regione Lombardia né ad ARPA Lombardia.
+        Per i dati ufficiali scaricali direttamente dal
+        <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">portale della Regione</a>.
+        Per allerte e provvedimenti antismog fai riferimento ad
+        <a href="https://www.arpalombardia.it">ARPA Lombardia</a> e al tuo Comune.
+      </p>
+    </details>
+
+    <!-- Le schede con l'ultimo valore pubblicato da ogni sensore (le crea js/home.js) -->
+    <section id="ultimi-valori">
+      <h2>Gli ultimi valori pubblicati</h2>
+      <p>
+        Per ogni sensore, l'ultima misura pubblicata dalla Regione negli ultimi 10 giorni,
+        con la data, l'ora e lo stato (VA = validato).
+      </p>
+      <div id="elenco-schede" class="schede"></div>
+    </section>
+
     <!-- La mappa delle stazioni (la disegna js/mappa.js) -->
     <section id="mappa">
       <h2>Le stazioni di Bergamo</h2>
-      <p>Tocca una stazione per vedere i suoi sensori.</p>
-      <div id="mappa-leaflet"></div>
+      <p>Tocca una stazione per vedere i suoi sensori. <span class="solo-touch">Usa due dita per spostare la mappa.</span></p>
+      <div id="mappa-leaflet" class="mappa"></div>
     </section>
 
-    <!-- I grafici (li disegna js/grafici.js) -->
+    <!-- I grafici degli ultimi 10 giorni (li disegna js/grafici.js) -->
     <section id="grafici">
-      <p>
-        Ogni linea è fatta dei singoli valori pubblicati dalla Regione.
-        Dove la linea si interrompe, per quell'ora o giorno la Regione non ha pubblicato un valore.
-        I valori non ancora validati (stato diverso da "VA") sono segnati con un cerchietto vuoto.
-        Passa sul grafico per leggere data, valore e stato.
-        Sotto ogni grafico puoi scaricare in un file CSV le stesse misure del grafico, pensato per
-        <a href="https://it.libreoffice.org/">LibreOffice Calc</a> (gratuito e libero).
-        Quando lo apri, nella finestra "Importa testo" controlla che siano scelti
-        il set di caratteri "Unicode (UTF-8)", la lingua "Italiano" e il separatore "Punto e virgola".
-      </p>
+      <h2>Gli ultimi 10 giorni</h2>
+      <!-- Istruzioni per i grafici: aperte su computer, chiuse sul telefono -->
+      <details class="istruzioni aperto-su-schermo-largo">
+        <summary>Come leggere i grafici e scaricare i dati</summary>
+        <p>
+          Ogni linea è fatta dei singoli valori pubblicati dalla Regione.
+          Dove la linea si interrompe, per quell'ora o giorno la Regione non ha pubblicato un valore.
+          I valori non ancora validati (stato diverso da "VA") sono segnati con un cerchietto vuoto.
+          Tocca il grafico, o passaci sopra con il mouse, per leggere data, valore e stato.
+          Per ingrandire un periodo usa due dita sul telefono, oppure la rotellina del mouse
+          o la barra sotto il grafico sul computer.
+        </p>
+        <p>
+          Sotto ogni grafico puoi scaricare in un file CSV le stesse misure del grafico, pensato per
+          <a href="https://it.libreoffice.org/">LibreOffice Calc</a> (gratuito e libero).
+          Quando lo apri, nella finestra "Importa testo" controlla che siano scelti
+          il set di caratteri "Unicode (UTF-8)", la lingua "Italiano" e il separatore "Punto e virgola".
+        </p>
+      </details>
+      <p>Altri inquinanti, altre stazioni e un periodo di 30 giorni nelle pagine
+        <a href="stazioni.html">Stazioni</a> e <a href="inquinanti.html">Inquinanti</a>.</p>
       <div id="elenco-grafici"></div>
     </section>
   </main>
@@ -88,15 +127,14 @@
   <!-- Librerie, tutte copiate nel sito (nessun CDN) -->
   <script src="mappa/vendor/leaflet/leaflet.js"></script>
   <script src="mappa/vendor/protomaps-leaflet.js"></script>
+  <!-- Apache ECharts in versione ridotta: solo grafici a linee (vedi scripts/echarts/) -->
   <script src="vendor/echarts/echarts.min.js"></script>
-  <!-- Traduzione italiana di ECharts (mesi, giorni...) -->
-  <script src="vendor/echarts/langIT.js"></script>
 
-  <!-- I nostri script, in quest'ordine: prima dati.js (legge i file),
-       poi chi usa i dati, infine avvio.js che fa partire tutto. -->
+  <!-- I nostri script: prima quelli comuni, per ultimo quello della pagina -->
+  <script src="js/menu.js"></script>
   <script src="js/dati.js"></script>
   <script src="js/mappa.js"></script>
   <script src="js/grafici.js"></script>
-  <script src="js/avvio.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>

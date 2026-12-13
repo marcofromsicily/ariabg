@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inquinante - Qualità dell'aria a Bergamo</title>
+  <!-- Il nostro foglio di stile -->
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p><a href="inquinanti.html">← Tutti gli inquinanti</a></p>
+      <!-- Titolo e descrizione li scrive js/inquinante.js -->
+      <h1 id="titolo">Inquinante</h1>
+      <p id="descrizione"></p>
+    </section>
+
+    <!-- Se l'indirizzo non corrisponde a nessun inquinante -->
+    <p id="non-trovato" hidden>
+      Questo inquinante non è misurato in provincia di Bergamo.
+      Scegline uno dalla pagina <a href="inquinanti.html">Inquinanti</a>.
+    </p>
+
+    <div id="contenuto-inquinante">
+      <!-- Avvertenze sui dati: aperte su computer, ridotte a una riga sul telefono (js/menu.js) -->
+      <details class="avvertenze aperto-su-schermo-largo">
+        <summary>
+          <strong>Avvertenze sui dati:</strong> copiati in automatico, possono contenere errori.
+          <span class="leggi-di-piu">Leggi di più</span>
+        </summary>
+        <p>
+          I dati mostrati provengono dal portale Open Data di Regione Lombardia e vengono
+          copiati automaticamente da uno script, una volta al giorno. Lo script potrebbe
+          contenere errori, saltare degli aggiornamenti o non riportare correzioni pubblicate
+          in seguito dalla Regione. Le misure possono inoltre essere provvisorie o non ancora validate.
+        </p>
+        <p>
+          Questo sito è indipendente e non è affiliato a Regione Lombardia né ad ARPA Lombardia.
+          Per i dati ufficiali scaricali direttamente dal
+          <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">portale della Regione</a>.
+          Per allerte e provvedimenti antismog fai riferimento ad
+          <a href="https://www.arpalombardia.it">ARPA Lombardia</a> e al tuo Comune.
+        </p>
+      </details>
+
+      <section id="grafici">
+        <h2>Un grafico per stazione</h2>
+        <!-- Istruzioni per i grafici: aperte su computer, chiuse sul telefono -->
+        <details class="istruzioni aperto-su-schermo-largo">
+          <summary>Come leggere i grafici e scaricare i dati</summary>
+          <p>
+            Ogni linea è fatta dei singoli valori pubblicati dalla Regione.
+            Dove la linea si interrompe, per quell'ora o giorno la Regione non ha pubblicato un valore.
+            I valori non ancora validati (stato diverso da "VA") sono segnati con un cerchietto vuoto.
+            Tocca il grafico, o passaci sopra con il mouse, per leggere data, valore e stato.
+            Per ingrandire un periodo usa due dita sul telefono, oppure la rotellina del mouse
+            o la barra sotto il grafico sul computer.
+          </p>
+          <p>
+            Sotto ogni grafico puoi scaricare in un file CSV le stesse misure del grafico, pensato per
+            <a href="https://it.libreoffice.org/">LibreOffice Calc</a> (gratuito e libero).
+            Quando lo apri, nella finestra "Importa testo" controlla che siano scelti
+            il set di caratteri "Unicode (UTF-8)", la lingua "Italiano" e il separatore "Punto e virgola".
+          </p>
+        </details>
+        <!-- I bottoni del periodo (li crea js/periodo.js): restano in alto mentre si scorre -->
+        <div id="periodo" class="periodo" role="group" aria-label="Periodo da mostrare"></div>
+        <p id="info-dati" class="info-dati">Caricamento dei dati…</p>
+        <div id="elenco-grafici"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Piede della pagina: uguale in tutte le pagine del sito -->
+  <footer>
+    <!-- Dichiarazione breve di indipendenza -->
+    <p>
+      Fonte dei dati: Regione Lombardia, Open Data
+      (<a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>).
+      Sito indipendente, non affiliato a Regione Lombardia né ad ARPA Lombardia.
+    </p>
+    <!-- I link alle pagine di servizio -->
+    <nav class="link-piede">
+      <a href="crediti.html">Fonti e licenze</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/marcofromsicily/ariabg">Codice sorgente del sito</a>
+    </nav>
+    <!-- Diritti d'autore e licenza del codice -->
+    <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
+  </footer>
+
+  <!-- Librerie, tutte copiate nel sito (nessun CDN) -->
+  <!-- Apache ECharts in versione ridotta: solo grafici a linee (vedi scripts/echarts/) -->
+  <script src="vendor/echarts/echarts.min.js"></script>
+
+  <!-- I nostri script: prima quelli comuni, per ultimo quello della pagina -->
+  <script src="js/menu.js"></script>
+  <script src="js/dati.js"></script>
+  <script src="js/mappa.js"></script>
+  <script src="js/grafici.js"></script>
+  <script src="js/periodo.js"></script>
+  <script src="js/inquinante.js"></script>
+</body>
+</html>
