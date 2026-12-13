@@ -10,12 +10,24 @@
   <link rel="stylesheet" href="css/stile.css">
 </head>
 <body>
-  <header>
-    <!-- Link per tornare alla pagina principale -->
-    <p><a href="./">← Qualità dell'aria a Bergamo</a></p>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
+  </header>
+
+  <div class="intro">
     <h1>Informativa sulla privacy</h1>
     <p><em>Ultimo aggiornamento: 13 dicembre 2026</em></p>
-  </header>
+  </div>
 
   <main>
     <section>
@@ -72,5 +84,7 @@
     <!-- Diritti d'autore e licenza del codice -->
     <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
   </footer>
+  <!-- Il menù ad hamburger -->
+  <script src="js/menu.js"></script>
 </body>
 </html>

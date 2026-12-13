@@ -1,0 +1,12 @@
+{
+  "name": "echarts-ridotto",
+  "private": true,
+  "description": "Crea vendor/echarts/echarts.min.js: Apache ECharts con i soli pezzi usati dal sito",
+  "scripts": {
+    "build": "esbuild echarts-ridotto.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../vendor/echarts/echarts.min.js"
+  },
+  "devDependencies": {
+    "echarts": "6.1.0",
+    "esbuild": "0.28.2"
+  }
+}

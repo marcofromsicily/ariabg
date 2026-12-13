@@ -9,20 +9,28 @@ I dati vengono scaricati in automatico da GitHub Actions.
 ## Struttura
 
 ```
-index.html              la pagina principale (mappa, grafici, avvertenze sui dati)
+index.html              la home: ultimi valori, mappa e grafici delle 2 stazioni di Bergamo
+stazioni.html           mappa e elenco delle stazioni della provincia
+stazione.html           pagina modello di una stazione (stazione.html?id=583)
+inquinanti.html         elenco degli inquinanti
+inquinante.html         pagina modello di un inquinante (inquinante.html?id=ozono)
 crediti.html            fonti, attribuzioni e licenze
 privacy.html            informativa sulla privacy
-css/stile.css           l'aspetto della pagina
+css/stile.css           l'aspetto delle pagine
+js/menu.js              menù ad hamburger (tutte le pagine)
 js/dati.js              carica i file da data/
-js/mappa.js             disegna la mappa
-js/grafici.js           disegna i grafici (Apache ECharts)
-js/avvio.js             fa partire tutto: carica i dati, poi mappa e grafici
-vendor/echarts/         Apache ECharts 6.1.0 (copia locale, licenza Apache 2.0)
+js/mappa.js             disegna le mappe
+js/grafici.js           disegna i grafici (Apache ECharts) e crea i CSV
+js/periodo.js           bottoni "Ultimi 10 giorni" / "Ultimi 30 giorni"
+js/home.js, js/stazioni.js, js/stazione.js, js/inquinanti.js, js/inquinante.js
+                        uno script per pagina, fa partire tutto
+vendor/echarts/         Apache ECharts 6.1.0 ridotto ai grafici a linee (licenza Apache 2.0)
 mappa/                  mappa di base locale (Leaflet + PMTiles)
 data/                   scritta SOLO dalle Action, non modificarla a mano
   stazioni_sensori.geojson   stazioni e sensori attivi della provincia
   misure/AAAA-MM.json        misure di un mese (in arrivo)
 scripts/                script Python lanciati dalle Action
+  echarts/              come rigenerare vendor/echarts/echarts.min.js
   scarica_stazioni.py
 .github/workflows/      le Action
   stazioni.yml          aggiorna le stazioni il 1° di ogni mese
@@ -64,8 +72,8 @@ Le stesse informazioni, per chi visita il sito, sono nella pagina `crediti.html`
 
 | Cosa | Licenza |
 |---|---|
-| Il codice del progetto (`index.html`, `crediti.html`, `privacy.html`, `css/`, `js/`, `scripts/`, `.github/workflows/`) | [GNU AGPL 3.0](LICENSE) © 2026 marcofromsicily |
-| `vendor/echarts/` — Apache ECharts | Apache 2.0 (vedi `vendor/echarts/LICENSE` e `NOTICE`) |
+| Il codice del progetto (le pagine `.html`, `css/`, `js/`, `scripts/`, `.github/workflows/`) | [GNU AGPL 3.0](LICENSE) © 2026 marcofromsicily |
+| `vendor/echarts/` — Apache ECharts 6.1.0, versione ridotta ai soli grafici a linee (creata con `scripts/echarts/`, codice non modificato) | Apache 2.0 (vedi `vendor/echarts/LICENSE` e `NOTICE`) |
 | `mappa/vendor/leaflet/` — Leaflet | BSD 2-Clause (vedi `mappa/vendor/leaflet/LICENSE.txt`) |
 | `mappa/vendor/protomaps-leaflet.js` — protomaps-leaflet | BSD 3-Clause (vedi `mappa/vendor/protomaps-leaflet.LICENSE`) |
 | `data/` — dati di Regione Lombardia / ARPA Lombardia | Pagine dei dataset: [Dati sensori aria](https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi) e [Stazioni qualità dell'aria](https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt). Licenza: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode) |

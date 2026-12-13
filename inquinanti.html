@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inquinanti - Qualità dell'aria a Bergamo</title>
+  <!-- Il nostro foglio di stile -->
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <!-- Barra in alto, uguale in tutte le pagine: nome del sito e menù ad hamburger -->
+  <header class="barra">
+    <a class="nome-sito" href="./">Qualità dell'aria a Bergamo</a>
+    <!-- Il tasto apre e chiude il menù (lo gestisce js/menu.js) -->
+    <button type="button" class="tasto-menu" aria-expanded="false" aria-controls="menu">
+      <span aria-hidden="true">☰</span> Menù
+    </button>
+    <nav id="menu" class="menu" hidden>
+      <a href="./" data-pagina="index.html">Home</a>
+      <a href="stazioni.html" data-pagina="stazioni.html">Stazioni</a>
+      <a href="inquinanti.html" data-pagina="inquinanti.html">Inquinanti</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Gli inquinanti</h1>
+      <p>
+        Le sostanze misurate dalle stazioni della provincia di Bergamo.
+        Scegline una per vedere i grafici di tutte le stazioni in cui è misurata, uno per stazione.
+      </p>
+    </section>
+
+    <!-- Un bottone per inquinante (li crea js/inquinanti.js) -->
+    <section>
+      <ul id="elenco-inquinanti" class="elenco-bottoni"></ul>
+    </section>
+  </main>
+
+  <!-- Piede della pagina: uguale in tutte le pagine del sito -->
+  <footer>
+    <!-- Dichiarazione breve di indipendenza -->
+    <p>
+      Fonte dei dati: Regione Lombardia, Open Data
+      (<a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>).
+      Sito indipendente, non affiliato a Regione Lombardia né ad ARPA Lombardia.
+    </p>
+    <!-- I link alle pagine di servizio -->
+    <nav class="link-piede">
+      <a href="crediti.html">Fonti e licenze</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/marcofromsicily/ariabg">Codice sorgente del sito</a>
+    </nav>
+    <!-- Diritti d'autore e licenza del codice -->
+    <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
+  </footer>
+
+
+  <!-- I nostri script: prima quelli comuni, per ultimo quello della pagina -->
+  <script src="js/menu.js"></script>
+  <script src="js/dati.js"></script>
+  <script src="js/inquinanti.js"></script>
+</body>
+</html>
