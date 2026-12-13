@@ -69,28 +69,38 @@ function creaRiquadro(contenitore, titolo, sottotitolo, colore) {
 // Download CSV
 // ---------------------------------------------------------------
 
+// Mette un testo tra virgolette, come vuole il formato CSV.
+// Le virgolette dicono a LibreOffice Calc che è un testo e non un numero,
+// e permettono di avere anche un ";" dentro il testo senza rompere le colonne.
+// Se nel testo c'è già una virgoletta, il CSV la vuole raddoppiata.
+function traVirgolette(testo) {
+  return '"' + String(testo).replace(/"/g, '""') + '"';
+}
+
 // Crea il testo CSV con le misure di un sensore, una riga per misura.
-// Scelte pensate per aprire il file con Excel in italiano:
-// - separatore ";" (Excel italiano usa la virgola per i decimali)
+// Scelte pensate per aprire il file con LibreOffice Calc in italiano:
+// - separatore ";" (in italiano la virgola serve per i decimali)
 // - decimali con la virgola (26,6): cambia solo la scrittura, non il numero
+// - testi tra virgolette, numeri senza
 // Data e stato restano identici a quelli pubblicati dalla Regione.
 function creaCsv(misure, sensore, nomeInquinante) {
   const righe = [];
   // Prima riga: i nomi delle colonne
-  righe.push(['idsensore', 'stazione', 'inquinante', 'nometiposensore', 'unitamisura', 'data', 'valore', 'stato'].join(';'));
+  const colonne = ['idsensore', 'stazione', 'inquinante', 'nometiposensore', 'unitamisura', 'data', 'valore', 'stato'];
+  righe.push(colonne.map(traVirgolette).join(';'));
   for (const m of misure) {
     righe.push([
-      sensore.idsensore,
-      sensore.nomestazione,
-      nomeInquinante,
-      sensore.nometiposensore,
-      sensore.unitamisura,
-      m[0],                              // data, es. 2026-11-01T13:00
-      String(m[1]).replace('.', ','),    // valore, es. 26,6
-      m[2]                               // stato, es. VA
+      sensore.idsensore,                       // numero del sensore, es. 6931
+      traVirgolette(sensore.nomestazione),
+      traVirgolette(nomeInquinante),
+      traVirgolette(sensore.nometiposensore),
+      traVirgolette(sensore.unitamisura),
+      traVirgolette(m[0]),                     // data, es. "2026-11-01T13:00"
+      String(m[1]).replace('.', ','),          // valore, es. 26,6
+      traVirgolette(m[2])                      // stato, es. "VA"
     ].join(';'));
   }
-  // "\r\n" è l'a capo che Excel si aspetta nei CSV
+  // "\r\n" è l'a capo standard dei file CSV
   return righe.join('\r\n') + '\r\n';
 }
 
@@ -103,9 +113,9 @@ function perNomeFile(testo) {
 // Fa scaricare al browser un file con il testo dato.
 // Il file viene creato qui nella pagina (Blob): nessuna richiesta a internet.
 function scaricaFile(testo, nomeFile) {
-  // "﻿" (BOM) all'inizio dice a Excel che il file è in UTF-8,
-  // così le lettere come µ e ³ di "µg/m³" si vedono bene
-  const blob = new Blob(['﻿' + testo], { type: 'text/csv;charset=utf-8' });
+  // "\uFEFF" (BOM) è un segno invisibile all'inizio del file che dice a
+  // LibreOffice Calc che il file è in UTF-8: così µ e ³ di "µg/m³" si vedono bene
+  const blob = new Blob(['\uFEFF' + testo], { type: 'text/csv;charset=utf-8' });
   const indirizzo = URL.createObjectURL(blob);  // un indirizzo temporaneo per il file
   const link = document.createElement('a');    // un link invisibile...
   link.href = indirizzo;
