@@ -2,17 +2,18 @@
 // Va caricato per ultimo, dopo dati.js, mappa.js e grafici.js.
 
 async function avvia() {
-  // 1. Leggiamo i sensori di Bergamo e le misure dei due mesi (in parallelo)
+  // 1. Leggiamo i sensori di Bergamo e le misure del mese corrente e del precedente (in parallelo)
   const [sensori, fileMesi] = await Promise.all([caricaSensoriBergamo(), caricaMisure()]);
 
-  // 2. Scriviamo nella pagina quali mesi sono mostrati e quando sono stati scaricati
+  // 2. Scriviamo nella pagina il periodo mostrato e quando i dati sono stati scaricati
   const info = document.getElementById('info-dati');
+  const periodo = 'Periodo mostrato: gli ultimi ' + GIORNI_MOSTRATI + ' giorni, dal ' +
+    dataLeggibile(inizioPeriodo(), false) + ' a oggi.';
   if (fileMesi.length === 0) {
-    info.textContent = 'Nessun file di misure disponibile al momento.';
+    info.textContent = periodo + ' Nessun file di misure disponibile al momento.';
   } else {
-    const mesi = fileMesi.map(function (f) { return f.mese; }).join(' e ');
     const ultimo = fileMesi[fileMesi.length - 1].aggiornato;  // data di download dell'ultimo file
-    info.textContent = 'Mesi mostrati: ' + mesi + '. Dati scaricati dalla Regione il ' +
+    info.textContent = periodo + ' Dati scaricati dalla Regione il ' +
       dataLeggibile(ultimo, true) + '.';
   }
 
