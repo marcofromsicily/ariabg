@@ -1,5 +1,5 @@
 // mappa.js: disegna la mappa delle stazioni nella sezione #mappa.
-// Usa Leaflet e la mappa di base locale mappa/lombardia.pmtiles (nessun servizio esterno).
+// Usa Leaflet e la mappa di base locale mappa/provincia_bergamo.pmtiles (nessun servizio esterno).
 
 // Un colore per ciascuna stazione: lo stesso colore si ritrova nei grafici,
 // così si capisce subito a quale stazione appartiene un grafico.
@@ -49,17 +49,17 @@ function testoPopup(stazione) {
 // Disegna la mappa. "sensori" è la lista restituita da caricaSensoriBergamo().
 function disegnaMappa(sensori) {
   const mappa = L.map('mappa-leaflet', {
-    maxZoom: 17,  // oltre lo zoom 12 del file la mappa ingrandisce i dati esistenti
-    minZoom: 7,
-    maxBounds: [[44.3, 7.9], [47.1, 11.9]]  // non usciamo dalla Lombardia
+    maxZoom: 17,  // oltre lo zoom 13 del file la mappa ingrandisce i dati esistenti
+    minZoom: 9,   // a zoom 9 si vede già tutta la provincia
+    maxBounds: [[45.25, 9.2], [46.25, 10.5]]  // non usciamo dalla provincia di Bergamo
   });
 
   // Mappa di base dal file locale (stesse impostazioni di mappa/prova.html)
   protomapsL.leafletLayer({
-    url: 'mappa/lombardia.pmtiles',
+    url: 'mappa/provincia_bergamo.pmtiles',
     flavor: 'light',
     lang: 'it',
-    maxDataZoom: 12,  // deve coincidere con lo zoom massimo del file
+    maxDataZoom: 13,  // deve coincidere con lo zoom massimo del file
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://protomaps.com">Protomaps</a>'
   }).addTo(mappa);
 
