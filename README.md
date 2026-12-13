@@ -9,7 +9,9 @@ I dati vengono scaricati in automatico da GitHub Actions.
 ## Struttura
 
 ```
-index.html              la pagina del sito
+index.html              la pagina principale (mappa, grafici, avvertenze sui dati)
+crediti.html            fonti, attribuzioni e licenze
+privacy.html            informativa sulla privacy
 css/stile.css           l'aspetto della pagina
 js/dati.js              carica i file da data/
 js/mappa.js             disegna la mappa
@@ -57,16 +59,18 @@ poi aprire http://localhost:8080
 ## Licenze
 
 Questo repository contiene materiali di provenienza diversa, ognuno con la sua licenza.
+Le stesse informazioni, per chi visita il sito, sono nella pagina `crediti.html`
+("Fonti, attribuzioni e licenze"). Se cambi questa tabella, aggiorna anche quella pagina.
 
 | Cosa | Licenza |
 |---|---|
-| Il codice del progetto (`index.html`, `css/`, `js/`, `scripts/`, `.github/workflows/`) | [GNU AGPL 3.0](LICENSE) © 2026 marcofromsicily |
+| Il codice del progetto (`index.html`, `crediti.html`, `privacy.html`, `css/`, `js/`, `scripts/`, `.github/workflows/`) | [GNU AGPL 3.0](LICENSE) © 2026 marcofromsicily |
 | `vendor/echarts/` — Apache ECharts | Apache 2.0 (vedi `vendor/echarts/LICENSE` e `NOTICE`) |
 | `mappa/vendor/leaflet/` — Leaflet | BSD 2-Clause (vedi `mappa/vendor/leaflet/LICENSE.txt`) |
 | `mappa/vendor/protomaps-leaflet.js` — protomaps-leaflet | BSD 3-Clause (vedi `mappa/vendor/protomaps-leaflet.LICENSE`) |
 | `data/` — dati di Regione Lombardia / ARPA Lombardia | Pagine dei dataset: [Dati sensori aria](https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi) e [Stazioni qualità dell'aria](https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt). Licenza: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode) |
 | `mappa/provincia_bergamo.pmtiles` — mappa di base | Dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licenza [ODbL](https://opendatacommons.org/licenses/odbl/), elaborati da [Protomaps](https://protomaps.com) |
-| `mappa/confine_provincia_bergamo.geojson` | Confine ISTAT, da [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy) |
+| `mappa/confine_provincia_bergamo.geojson` | Confine ISTAT, da [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy); usato solo per ritagliare la mappa di base |
 
 In breve, la AGPL 3.0 dice che chiunque può usare, studiare, modificare e
 ridistribuire il codice, anche per pubblicare un proprio sito; chi pubblica

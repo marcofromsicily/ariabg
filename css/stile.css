@@ -85,3 +85,44 @@ footer {
 .tasto-download:hover {
   background: #f2f2f2;
 }
+
+/* Il riquadro "Avvertenze sui dati" in home: bordo e sfondo color ambra
+   perché si noti subito, testo scuro per leggerlo bene */
+.avvertenze {
+  margin: 0 0 2rem;
+  padding: 0.8rem 1rem;
+  background: #fff8e6;
+  border: 1px solid #f0c36d;
+  border-left: 6px solid #e0a020;
+  border-radius: 8px;
+}
+
+.avvertenze h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.avvertenze p {
+  margin: 0.4rem 0;
+}
+
+/* I link del piede di pagina, uno accanto all'altro (vanno a capo su schermi stretti) */
+.link-piede {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+
+/* Le tabelle della pagina "Fonti, attribuzioni e licenze" */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid #e6e6e6;
+}
