@@ -29,21 +29,21 @@
   <script>
     // Creiamo la mappa nel <div id="mappa">
     const mappa = L.map('mappa', {
-      maxZoom: 17,  // oltre lo zoom 12 del file la mappa ingrandisce i dati esistenti
-      minZoom: 7,   // non serve allontanarsi più di così
-      // Impediamo di uscire troppo dalla Lombardia (lì non ci sono dati)
-      maxBounds: [[44.3, 7.9], [47.1, 11.9]]  // [[sud, ovest], [nord, est]]
+      maxZoom: 17,  // oltre lo zoom 13 del file la mappa ingrandisce i dati esistenti
+      minZoom: 9,   // a zoom 9 si vede già tutta la provincia
+      // Impediamo di uscire troppo dalla provincia di Bergamo (fuori non ci sono dati)
+      maxBounds: [[45.25, 9.2], [46.25, 10.5]]  // [[sud, ovest], [nord, est]]
     });
 
     // Centriamo su Bergamo: [latitudine, longitudine], zoom 12
     mappa.setView([45.6983, 9.6700], 12);
 
-    // Livello della mappa di base, preso dal file lombardia.pmtiles in questa cartella
+    // Livello della mappa di base, preso dal file provincia_bergamo.pmtiles in questa cartella
     const mappaDiBase = protomapsL.leafletLayer({
-      url: 'lombardia.pmtiles',  // il file con le tessere (tiles) della Lombardia
+      url: 'provincia_bergamo.pmtiles',  // il file con le tessere (tiles) della provincia
       flavor: 'light',           // stile chiaro di Protomaps
       lang: 'it',                // nomi in italiano, quando ci sono
-      maxDataZoom: 12,           // il file arriva fino allo zoom 12: oltre, ingrandisce quelle
+      maxDataZoom: 13,           // il file arriva fino allo zoom 13: oltre, ingrandisce quelle
       // Attribuzione obbligatoria per i dati OpenStreetMap
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://protomaps.com">Protomaps</a>'
     });
