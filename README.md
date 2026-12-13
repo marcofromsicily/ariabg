@@ -53,3 +53,22 @@ npx http-server -p 8080
 ```
 
 poi aprire http://localhost:8080
+
+## Licenze
+
+Questo repository contiene materiali di provenienza diversa, ognuno con la sua licenza.
+
+| Cosa | Licenza |
+|---|---|
+| Il codice del progetto (`index.html`, `css/`, `js/`, `scripts/`, `.github/workflows/`) | [GNU AGPL 3.0](LICENSE) © 2026 marcofromsicily |
+| `vendor/echarts/` — Apache ECharts | Apache 2.0 (vedi `vendor/echarts/LICENSE` e `NOTICE`) |
+| `mappa/vendor/leaflet/` — Leaflet | BSD 2-Clause (vedi `mappa/vendor/leaflet/LICENSE.txt`) |
+| `mappa/vendor/protomaps-leaflet.js` — protomaps-leaflet | BSD 3-Clause (vedi `mappa/vendor/protomaps-leaflet.LICENSE`) |
+| `data/` — dati di Regione Lombardia / ARPA Lombardia | Licenza indicata sulle pagine dei dataset: [Dati sensori aria](https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi) e [Stazioni qualità dell'aria](https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt) (CC0 1.0) |
+| `mappa/provincia_bergamo.pmtiles` — mappa di base | Dati © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), licenza [ODbL](https://opendatacommons.org/licenses/odbl/), elaborati da [Protomaps](https://protomaps.com) |
+| `mappa/confine_provincia_bergamo.geojson` | Confine ISTAT, da [openpolis/geojson-italy](https://github.com/openpolis/geojson-italy) |
+
+In breve, la AGPL 3.0 dice che chiunque può usare, studiare, modificare e
+ridistribuire il codice, anche per pubblicare un proprio sito; chi pubblica
+una versione modificata (anche solo online) deve rendere disponibile il codice
+sorgente delle modifiche, con la stessa licenza.
