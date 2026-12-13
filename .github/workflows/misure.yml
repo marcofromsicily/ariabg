@@ -7,9 +7,11 @@
 name: Aggiorna misure
 
 on:
-  # Ogni giorno alle 05:00 UTC (le 06:00 in Italia d'inverno, le 07:00 d'estate)
+  # Ogni giorno alle 04:37 UTC (le 05:37 in Italia d'inverno, le 06:37 d'estate).
+  # Il minuto "strano" è voluto: allo scoccare dell'ora GitHub è molto carico
+  # e le Action programmate partono in ritardo o a volte saltano.
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "37 4 * * *"
   # Pulsante "Run workflow" per lanciarla a mano
   workflow_dispatch:
 
