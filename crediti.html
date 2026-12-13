@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <!-- Codifica dei caratteri: serve per mostrare bene le lettere accentate -->
+  <meta charset="utf-8">
+  <!-- Rende la pagina leggibile anche sullo smartphone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fonti, attribuzioni e licenze - Qualità dell'aria a Bergamo</title>
+  <!-- Lo stesso foglio di stile della home -->
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <header>
+    <!-- Link per tornare alla pagina principale -->
+    <p><a href="./">← Qualità dell'aria a Bergamo</a></p>
+    <h1>Fonti, attribuzioni e licenze</h1>
+    <p>
+      Da dove vengono i dati, la mappa e le librerie usate da questo sito,
+      e con quale licenza si possono riusare.
+    </p>
+  </header>
+
+  <main>
+    <!-- 1. I dati sulla qualità dell'aria -->
+    <section>
+      <h2>Dati sulla qualità dell'aria</h2>
+      <p>
+        Le misure e l'elenco delle stazioni sono dati aperti di Regione Lombardia,
+        raccolti dalla rete di ARPA Lombardia, pubblicati sul portale
+        <a href="https://www.dati.lombardia.it">dati.lombardia.it</a> con licenza
+        <a href="https://creativecommons.org/publicdomain/zero/1.0/legalcode">CC0 1.0</a>
+        (pubblico dominio).
+      </p>
+      <table>
+        <tr><th>Dataset</th><th>Cosa contiene</th></tr>
+        <tr>
+          <td><a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a></td>
+          <td>Le misure dei sensori (valori dei grafici)</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt">Stazioni qualità dell'aria</a></td>
+          <td>Posizione delle stazioni e sensori installati (mappa)</td>
+        </tr>
+      </table>
+      <p>
+        I valori sono mostrati esattamente come li pubblica la Regione, senza medie né altri calcoli.
+        Questo sito è indipendente e non è affiliato a Regione Lombardia né ad ARPA Lombardia:
+        per i dati ufficiali usa sempre il portale della Regione.
+      </p>
+    </section>
+
+    <!-- 2. La mappa di base -->
+    <section>
+      <h2>Mappa</h2>
+      <p>
+        Dati cartografici © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
+        disponibili con licenza <a href="https://opendatacommons.org/licenses/odbl/">Open Database License (ODbL)</a>,
+        elaborati in mappa da <a href="https://protomaps.com">Protomaps</a>.
+        La mappa è copiata nel sito e ritagliata sulla provincia di Bergamo
+        con il confine provinciale di <a href="https://www.istat.it">ISTAT</a>
+        (file preparato da <a href="https://github.com/openpolis/geojson-italy">openpolis/geojson-italy</a>).
+      </p>
+    </section>
+
+    <!-- 3. Le librerie usate (tutte copiate nel sito, nessun CDN) -->
+    <section>
+      <h2>Librerie</h2>
+      <table>
+        <tr><th>Libreria</th><th>A cosa serve</th><th>Licenza</th></tr>
+        <tr>
+          <td><a href="https://leafletjs.com">Leaflet</a></td>
+          <td>Mappa interattiva</td>
+          <td><a href="mappa/vendor/leaflet/LICENSE.txt">BSD 2-Clause</a></td>
+        </tr>
+        <tr>
+          <td><a href="https://github.com/protomaps/protomaps-leaflet">protomaps-leaflet</a></td>
+          <td>Disegna la mappa di base dentro Leaflet</td>
+          <td><a href="mappa/vendor/protomaps-leaflet.LICENSE">BSD 3-Clause</a></td>
+        </tr>
+        <tr>
+          <td><a href="https://echarts.apache.org">Apache ECharts</a></td>
+          <td>Grafici</td>
+          <td><a href="vendor/echarts/LICENSE">Apache 2.0</a> (<a href="vendor/echarts/NOTICE">NOTICE</a>)</td>
+        </tr>
+      </table>
+    </section>
+
+    <!-- 4. Il codice del sito -->
+    <section>
+      <h2>Codice del sito</h2>
+      <p>
+        Il codice di questo sito (pagine, stili, script e Action) è © 2026 marcofromsicily,
+        con licenza <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL 3.0</a>.
+        Si trova su <a href="https://github.com/marcofromsicily/ariabg">github.com/marcofromsicily/ariabg</a>.
+        Chiunque può usarlo, studiarlo, modificarlo e ridistribuirlo; chi pubblica una versione
+        modificata, anche solo online, deve rendere disponibile il codice delle modifiche con la stessa licenza.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <!-- Dichiarazione breve di indipendenza -->
+    <p>
+      Fonte dei dati: Regione Lombardia, Open Data
+      (<a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>).
+      Sito indipendente, non affiliato a Regione Lombardia né ad ARPA Lombardia.
+    </p>
+    <!-- I link alle pagine di servizio -->
+    <nav class="link-piede">
+      <a href="crediti.html">Fonti e licenze</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/marcofromsicily/ariabg">Codice su GitHub</a>
+    </nav>
+    <!-- Diritti d'autore e licenza del codice -->
+    <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
+  </footer>
+
+</body>
+</html>

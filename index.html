@@ -25,6 +25,24 @@
     <p id="info-dati">Caricamento dei dati…</p>
   </header>
 
+  <!-- Avvertenze sui dati: messe in alto perché si leggano prima di tutto -->
+  <aside class="avvertenze" aria-labelledby="titolo-avvertenze">
+    <h2 id="titolo-avvertenze">Avvertenze sui dati</h2>
+    <p>
+      I dati mostrati provengono dal portale Open Data di Regione Lombardia e vengono
+      copiati automaticamente da uno script, una volta al giorno. Lo script potrebbe
+      contenere errori, saltare degli aggiornamenti o non riportare correzioni pubblicate
+      in seguito dalla Regione. Le misure possono inoltre essere provvisorie o non ancora validate.
+    </p>
+    <p>
+      Questo sito è indipendente e non è affiliato a Regione Lombardia né ad ARPA Lombardia.
+      Per i dati ufficiali scaricali direttamente dal
+      <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">portale della Regione</a>.
+      Per allerte e provvedimenti antismog fai riferimento ad
+      <a href="https://www.arpalombardia.it">ARPA Lombardia</a> e al tuo Comune.
+    </p>
+  </aside>
+
   <main>
     <!-- La mappa delle stazioni (la disegna js/mappa.js) -->
     <section id="mappa">
@@ -49,23 +67,22 @@
     </section>
   </main>
 
+  <!-- Piede della pagina: uguale in tutte le pagine del sito -->
   <footer>
+    <!-- Dichiarazione breve di indipendenza -->
     <p>
-      Fonte dei dati: Regione Lombardia, Open Data,
-      dataset <a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>
-      (rilevazioni) e
-      <a href="https://www.dati.lombardia.it/Ambiente/Stazioni-qualit-dell-aria/ib47-atvt">Stazioni qualità dell'aria</a>
-      (stazioni e sensori).
+      Fonte dei dati: Regione Lombardia, Open Data
+      (<a href="https://www.dati.lombardia.it/Ambiente/Dati-sensori-aria/nicp-bhqi">Dati sensori aria</a>).
+      Sito indipendente, non affiliato a Regione Lombardia né ad ARPA Lombardia.
     </p>
-    <p>
-      Mappa: © OpenStreetMap contributors, Protomaps. Grafici: Apache ECharts.
-    </p>
-    <p>
-      Il codice di questo sito è su GitHub:
-      <a href="https://github.com/marcofromsicily/ariabg">github.com/marcofromsicily/ariabg</a>
-    </p>
-    <!-- Link all'informativa sulla privacy -->
-    <p><a href="privacy.html">Privacy</a></p>
+    <!-- I link alle pagine di servizio -->
+    <nav class="link-piede">
+      <a href="crediti.html">Fonti e licenze</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/marcofromsicily/ariabg">Codice su GitHub</a>
+    </nav>
+    <!-- Diritti d'autore e licenza del codice -->
+    <p>© 2026 marcofromsicily · Codice con licenza AGPL-3.0</p>
   </footer>
 
   <!-- Librerie, tutte copiate nel sito (nessun CDN) -->
