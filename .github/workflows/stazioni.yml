@@ -6,7 +6,7 @@
 name: Aggiorna stazioni
 
 on:
-  # Ogni 1° del mese alle 03:24 UTC (le 04:24 in Italia d'inverno, le 05:23 d'estate).
+  # Ogni 1° del mese alle 03:24 UTC (le 04:24 in Italia d'inverno, le 05:24 d'estate).
   # Il minuto "strano" è voluto: allo scoccare dell'ora GitHub è molto carico
   # e le Action programmate partono in ritardo o a volte saltano.
   schedule:
